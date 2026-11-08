@@ -20,17 +20,23 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿para qué tipo de datos y de problema conviene el aprendizaje automático clásico, y para cuál un LLM?**
 
-_(tu respuesta)_
+El aprendizaje automático clásico conviene cuando los datos están organizados en una tabla y el objetivo está bien definido, como estimar un valor o predecir una categoría. En la app de taxis, usaríamos un historial con la distancia, las zonas y la tarifa real de cada viaje para entrenar un modelo que estime cuánto costará un trayecto nuevo.
+Un LLM conviene cuando la entrada principal es texto libre y la tarea exige interpretar el contexto o generar una respuesta en lenguaje natural. En esa misma app, podría entender una consulta escrita por un pasajero o resumir un reclamo.
 
 **El artículo compara las dos opciones en datos, costo y explicabilidad. ¿Cuál de esas tres diferencias pesa más para tu proyecto?**
 
-_(tu respuesta)_
+Para nuestro proyecto pesa más el tipo de datos. Tenemos un historial de valoraciones con variables como la edad, los minutos jugados y el valor de mercado. Cada registro tiene una etiqueta que indica si el valor del jugador cayó al menos un 40 % aproximadamente un año después.
+Eso encaja con el caso que plantea el artículo para el aprendizaje automático clásico. Con datos tabulares y un resultado bien definido, podemos entrenar un clasificador que estime la probabilidad de caída usando la información disponible en la fecha de valoración.
 
 ## Pregunta de apertura
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Probaría las tres opciones con los mismos viajes y con la información disponible al pedir el taxi. Mediría cuánto tarda la app en mostrar la tarifa cuando llegan muchas solicitudes a la vez y cuánto cuesta atender mil cotizaciones, ya sea con un servidor propio o mediante una API.
+
+También mediría cuántas solicitudes devuelven una tarifa utilizable. Repetiría la misma consulta para ver si cambia el monto y probaría qué ocurre si falta la distancia o aparece una zona nueva. En el caso del LLM, contaría cuántas veces devuelve texto en vez del número que espera la app. También revisaría cuánto trabajo toma actualizar cada opción si cambian las reglas de cobro.
+
+Si los errores son parecidos, elegiría la opción de menor costo que responda a tiempo y entregue cotizaciones consistentes.
 
 ## Ejercicio 1: una red neuronal frente al ensamblaje
 
@@ -38,15 +44,15 @@ Notebook: [`starter/ejercicio1_red_neuronal.ipynb`](./starter/ejercicio1_red_neu
 
 **Respuesta 1 (TODO 1):** sin resolver, la red sale peor que el ensamblaje y aparece una advertencia `ConvergenceWarning`. ¿Qué crees que significa? ¿Qué esperas al dejarla entrenar hasta 1000 iteraciones?
 
-_(tu respuesta)_
+La advertencia `ConvergenceWarning` indica que la red agotó las iteraciones permitidas antes de alcanzar el criterio de convergencia. Subir el límite a 1000 le daría más margen para ajustar sus pesos y podría reducir el error, aunque probablemente aumente el tiempo de entrenamiento. Para saber si la red supera al ensamblaje, compararía el error de ambos en el mismo conjunto de prueba.
 
 **Respuesta 2 (TODO 2):** una capa oculta de 64 neuronas recibe las 25 columnas preparadas y entrega una tarifa. ¿Cuántos números tiene que aprender?
 
-_(tu respuesta)_
+Cada una de las 64 neuronas de la capa oculta tiene 25 pesos, uno por cada entrada, y un sesgo. La neurona de salida tiene un peso por cada neurona oculta y un sesgo propio. En total, la red aprende \((25 \times 64) + 64 + 64 + 1 = 1729\) parámetros.
 
 **Respuesta 3 (TODO 3):** ¿qué columna esperas que el ensamblaje use más? Si la app le muestra al conductor por qué la tarifa estimada es 70 dólares, ¿cuál de los dos modelos te permite responder?
 
-_(tu respuesta)_
+Esperaría que la distancia fuera la variable más importante, porque la tarifa suele aumentar con los kilómetros recorridos. Entre los dos modelos, el ensamblaje me facilitaría ver qué variables influyen más en las predicciones en general. Para entender por qué estimó 70 USD para un viaje concreto, revisaría cómo influyeron los datos de ese trayecto en la cotización.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
@@ -56,15 +62,15 @@ _(anota el error y el tiempo de cada modelo, los parámetros de la red y las 3 c
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+No se realizo en clase
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+No se realizo en clase
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+No se realizo en clase
 
 ## Ejercicio 2: tres soluciones sobre los mismos 20 viajes
 
@@ -75,24 +81,24 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_tres_soluciones.ipynb`](./start
 3. Completa los pasos 4 y 5 y corre sus celdas y la de la comprobación hasta que todas digan `OK`. Los modelos ya están entrenados en el kernel: no hace falta volver a correr las celdas de arriba. Para el paso 5, busca el precio por millón de tokens de entrada del modelo que usaste en la página de precios de su proveedor.
 
 **Respuesta 1:** ¿qué LLM usaste? Completa la tabla con los números de tu corrida.
-
+Se utilizó ChatGPT como LLM, el modelo fue GPT-Sol6.1. con un unico intento
 | | Error en los 20 viajes | Costo de entrenar | Costo de 10 000 viajes al mes | ¿Puedes explicar una predicción? |
 |---|---|---|---|---|
-| Gradient boosting | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
-| Red neuronal | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
-| LLM | _(…)_ | _(…)_ | _(…)_ | _(…)_ |
+| Gradient boosting | 0.8957 | 2min45seg | No medido | Si se puede explicar|
+| Red neuronal | 0.9637 | 0.2seg | No medido|  No se puede explicar |
+| LLM |0.995 | No medido | 14.51| No es posible |
 
 **Respuesta 2:** corre el mismo prompt otra vez, en una conversación nueva. ¿Te dio los mismos 20 números? ¿Qué problema le trae eso a una app que le cobra al pasajero?
 
-_(tu respuesta)_
+No me da los mismo tiene algun bias aleatorio que cambia la respuestas y genera problemas de consistencia para una app de esas caracteristicas
 
 **Respuesta 3:** busca en tus 20 respuestas la peor predicción del LLM. ¿Qué tiene de particular ese viaje? ¿Lo habría aprendido el ensamblaje con las 2380 filas de entrenamiento?
 
-_(tu respuesta)_
+Es la respuesta 7 tiene un error signifcativo probablmente no haya tenido todos los parametros que un ensamblaje si podria captar
 
 **Si terminas antes:** el error en los 20 viajes de muestra no es el mismo que en los 595 de prueba. ¿Por qué no se mide el LLM sobre los 595, y qué tan confiable es una comparación sobre 20?
 
-_(tu respuesta)_
+Por el costo que representaria procesar todos los datos con LLM , aunque una prediccion solo entre los 20 de muestra resulta poco fiable
 
 ## Ejercicio 3: ¿qué solución conviene para tu proyecto?
 

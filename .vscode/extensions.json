@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 {
   "recommendations": [
     "ms-vscode-remote.remote-containers",
@@ -5,3 +6,8 @@
     "ms-toolsai.jupyter"
   ]
 }
+=======
+{
+  "recommendations": ["ms-vscode-remote.remote-containers"]
+}
+>>>>>>> Stashed changes

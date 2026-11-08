@@ -1,0 +1,5 @@
+modelo,mae_entrenamiento,mae_prueba,brecha,segundos
+linea base,13.5877,12.9215,-0.6662,0.012
+arbol sin limite,13.5877,12.9215,-0.6662,0.019
+arbol max_depth=8,13.5877,12.9215,-0.6662,0.009
+bosque aleatorio,13.5877,12.9215,-0.6662,0.011
