@@ -25,18 +25,29 @@ limpios = viajes
 # (eje y), guardado en figuras/distancia_vs_tarifa.png. Mira el grafico
 # antes de seguir: busca puntos que no sigan la tendencia general y
 # cuentalos con un filtro.
+plt.scatter(limpios["distancia_km"], limpios["tarifa"])
+plt.xlabel("Distancia (km)")
+plt.ylabel("Tarifa")
+plt.title("Relación entre Distancia y Tarifa")
+plt.savefig("figuras/distancia_vs_tarifa.png")
+plt.close()
 
 # TODO 3: resumen_propina, con la propina promedio, la cantidad de viajes
 # y la cantidad de viajes con propina 0, por metodo de pago.
-resumen_propina = None
+resumen_propina = limpios.groupby("metodo_pago").agg(
+    propina_promedio=("propina", "mean"),
+    cantidad_viajes=("propina", "count"),
+    cantidad_viajes_con_propina_0=("propina", lambda x: (x == 0).sum())
+).reset_index()
 
 # TODO 4: correlaciones, la correlacion de distancia_km, duracion_min,
 # pasajeros y propina con la tarifa.
-correlaciones = None
+correlaciones = limpios[["distancia_km", "duracion_min", "pasajeros", "propina", "tarifa"]].corr()["tarifa"].drop("tarifa").to_frame()
 
 # TODO 5: cuantos viajes tienen pasajeros vacio y cuantos tienen 0.
-pasajeros_vacios = None
-pasajeros_cero = None
+
+pasajeros_vacios = limpios["pasajeros"].isnull().sum()
+pasajeros_cero = (limpios["pasajeros"] == 0).sum()
 
 
 def comprobar(numero, condicion):

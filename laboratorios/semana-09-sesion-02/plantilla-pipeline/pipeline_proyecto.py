@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 """Preparacion de los datos de mi proyecto, lista para produccion.
 
 Las features que decidiste en tu notebook de la sesion pasada viven aqui,
@@ -20,18 +19,42 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 # TODO: el mismo archivo de tu notebook de features de la sesion pasada.
-RUTA_DATOS = "TODO_ruta_del_archivo.csv"
+RUTA_DATOS = "modelo_etiquetado.csv"
 
-OBJETIVO = "TODO_columna_objetivo"
-NUMERICAS = ["TODO_numerica_1", "TODO_numerica_2"]
-CATEGORICAS = ["TODO_categorica_1"]
-YA_LISTAS = []
+OBJETIVO = "TARGET_DEPRECIACION_40"
+NUMERICAS = ["EDAD_ANIOS",
+    "HEIGHT_IN_CM",
+    "MARKET_VALUE_IN_EUR",
+    "VALOR_PREVIO_12M_EUR",
+    "VARIACION_PREVIA_12M_PCT",
+    "DESFASE_PREVIO_12M_DIAS",
+    "PARTIDOS_180D",
+    "MINUTES_PLAYED_180D",
+    "GOALS_180D",
+    "ASSISTS_180D",
+    "PARTIDOS_365D",
+    "MINUTES_PLAYED_365D",
+    "GOALS_365D",
+    "ASSISTS_365D",
+    ]
+CATEGORICAS = ["FOOT",
+    "POSITION",
+    "SUB_POSITION",
+    "COMPETITION_ID",
+    ]
+YA_LISTAS = ["mayor_a_30",
+    "TIENE_PARTIDOS_180D",
+    "TIENE_PARTIDOS_365D",
+    "minutos_menor_promedio",
+    ]
 
 
 def agregar_features(datos):
     # TODO: copia aqui, desde tu notebook de la sesion pasada, solo las
     # lineas que construyen tus 2 features. Sin graficos, sin prints y sin
     # las celdas que usaste para probar.
+    datos["mayor_a_30"] = (datos["EDAD_ANIOS"] > 30).astype(int)
+    datos["minutos_menor_promedio"] = (datos["MINUTES_PLAYED_180D"]  <856).astype(int)
     return datos
 
 
@@ -68,45 +91,3 @@ if __name__ == "__main__":
     X_prueba_listo = preparacion.transform(X_prueba)
     print("Entrenamiento:", X_ent_listo.shape, "Prueba:", X_prueba_listo.shape)
     print(list(preparacion.get_feature_names_out()))
-=======
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-
-# TODO: el archivo de tu proyecto, con las 2 features de la sesion pasada
-# ya agregadas (o el script que las agrega, antes de esta linea).
-datos = pd.read_csv("TODO_ruta_del_archivo.csv")
-
-OBJETIVO = "TODO_columna_objetivo"
-NUMERICAS = ["TODO_numerica_1", "TODO_numerica_2"]
-CATEGORICAS = ["TODO_categorica_1"]
-YA_LISTAS = []
-
-X = datos[NUMERICAS + CATEGORICAS + YA_LISTAS]
-y = datos[OBJETIVO]
-
-# TODO: decide como dividir. Si tus filas tienen fecha y vas a predecir
-# el futuro, divide por fecha (entrenamiento antes de una fecha de corte,
-# prueba despues) en vez de al azar.
-X_ent, X_prueba, y_ent, y_prueba = train_test_split(X, y, test_size=0.2, random_state=42)
-
-preparacion = ColumnTransformer([
-    ("numericas", Pipeline([
-        ("imputar", SimpleImputer(strategy="median")),
-        ("escalar", StandardScaler()),
-    ]), NUMERICAS),
-    ("categoricas", Pipeline([
-        ("imputar", SimpleImputer(strategy="most_frequent")),
-        ("codificar", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-    ]), CATEGORICAS),
-    ("ya_listas", "passthrough", YA_LISTAS),
-])
-
-X_ent_listo = preparacion.fit_transform(X_ent)
-X_prueba_listo = preparacion.transform(X_prueba)
-print("Entrenamiento:", X_ent_listo.shape, "Prueba:", X_prueba_listo.shape)
-print(list(preparacion.get_feature_names_out()))
->>>>>>> Stashed changes

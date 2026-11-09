@@ -3,17 +3,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
-DIRECTORIO_SCRIPT = Path(__file__).resolve().parent
-DIRECTORIO_FIGURAS = DIRECTORIO_SCRIPT / "figuras"
-RUTA_DATOS = DIRECTORIO_SCRIPT.parent / "starter" / "viajes_taxi.csv"
-
-DIRECTORIO_FIGURAS.mkdir(exist_ok=True)
-viajes = pd.read_csv(RUTA_DATOS)
 
 # TODO: reemplaza por la ruta del archivo que tu pipeline de la Semana 7
 # deja listo para modelar (una tabla del warehouse exportada a CSV, o el
 # CSV limpio de tu etapa de calidad).
-datos = pd.read_csv(r"./semanal-08-sesion-02/plantilla-eda/player_valuations.csv")
+datos = pd.read_csv(r"./semanal-08-sesion-02/transfermarky-datasets/player_valuations/player_valuations.csv")
 
 # TODO: reemplaza por el nombre de la columna que tu modelo va a predecir.
 OBJETIVO = "market_value_in_eur"
@@ -57,3 +51,7 @@ plt.close()
 
 # TODO, paso 5: agrega aqui las consultas que necesites para confirmar
 # cada uno de tus 3 hallazgos (un filtro, un groupby, una correlacion).
+#genera un filtro de la tabla para market_value_in_eur > 100000000 y muestra los jugadores que cumplen esa condicion
+jugadores_valiosos = datos[datos[OBJETIVO] > 100000000]
+#genera un groupby de la tabla por current_club_name y muestra el promedio de market_value_in_eur por club
+promedio_por_club = datos.groupby(VARIABLE_ENTRADA, observed=True)[OBJETIVO].mean().sort_values(ascending=False)

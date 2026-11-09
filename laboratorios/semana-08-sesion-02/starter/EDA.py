@@ -46,5 +46,5 @@ plt.scatter(data["tarifa"], data["distancia_km"])
 plt.title("Relación entre distancia y tarifa")
 plt.savefig(os.path.join(carpeta_figuras, "scatter_distancia_tarifa.png"))
 plt.close()
-#tosolve
-#print(data.corr())
+
+print(data.corr())
