@@ -117,7 +117,7 @@ El pipeline procesa el viaje sin errores. Como `Bronx` es una zona de origen nue
 
 ## Ejercicio 3: el pipeline de tu proyecto, como script
 
-Copia la plantilla [`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py) a la carpeta de tu proyecto, al lado de tu notebook de features. Desde la próxima sesión, tus notebooks de modelos importan este archivo en vez de copiar su código:
+Copia la plantilla [`plantilla-pipeline/pipeline_proyecto.py`](./plantilla-pipeline/pipeline_proyecto.py) a `psets/proyecto/modelado/`, al lado de tu notebook de features. Desde la próxima sesión, tus notebooks de modelos importan este archivo en vez de copiar su código:
 
 ```python
 from pipeline_proyecto import cargar_y_dividir, construir_preparacion
@@ -163,7 +163,7 @@ Dejamos fuera del entrenamiento las valoraciones de los 430 días previos al cor
 
 ### Paso 4: corre el script (10 minutos)
 
-Desde una terminal, en la carpeta de tu proyecto:
+Desde una terminal, en `psets/proyecto/modelado/`:
 
 ```
 python3 pipeline_proyecto.py
