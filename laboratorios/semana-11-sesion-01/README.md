@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+**Git** para versionar el código, **DVC** para los datos y **MLflow** para registrar y versionar el modelo entrenado. 
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Los archivos de datos grandes y sus sucesivas versiones pueden aumentar el tamaño del repositorio y ralentizar su clonación o impedir su actualización.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+La semilla y las filas de la división, el código de preparación, los hiperparámetros y la semilla del modelo.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -48,33 +48,39 @@ Notebook: [`starter/ejercicio1_registrar_corridas.ipynb`](./starter/ejercicio1_r
 
 **Respuesta 1 (antes de los TODO):** sin resolver, el notebook entrena los tres modelos e imprime sus errores. ¿Cuál de los dos gradient boosting tiene razón? ¿Qué parte de la salida te permite saberlo, y qué parte no?
 
-_(tu respuesta)_
+Ambas corridas tienen razón para su propia partición. Con la semilla 7 el MAE de prueba fue **1,1867 USD** y con la semilla 42 fue **1,2754 USD**. De lo cual creo que la semilla 42 da mejor resultado
 
 **Respuesta 2 (TODO 2 y 3):** de todo lo que se puede registrar de una corrida, ¿qué crees que explica la diferencia entre los dos gradient boosting? ¿Qué parámetro esperas ver distinto en la tabla del paso 5?
 
-_(tu respuesta)_
+Lo que cambió fue `semilla_division` (42 frente a 7).
 
 **Respuesta 3 (TODO 4):** el registro ya tiene los parámetros y las métricas. ¿Para qué guardar además el modelo entrenado?
 
-_(tu respuesta)_
+Para dejar disponibles tanto la preparación aprendida como el estimador. Lo importante es que puedo verificar el MAE o desplegar esa corrida sin repetir el entrenamiento.
 
 **Lo que mostró la tabla del paso 5:**
 
-_(anota el error en prueba, la semilla de la división y la huella de los datos de cada corrida)_
+run_id tags.mlflow.runName params.semilla_division params.huella_datos params.n_estimators  metrics.mae_prueba  metrics.segundos
+54559d55091546748c2d8303da740eb0   gradient boosting                       7        4800204d50c0                 100            1.186727          0.285547
+081ce91e63a64e4ebd6d3a64c4d3c751   gradient boosting                      42        4800204d50c0                 100            1.275352          0.523800
+a1b3668d6a8f4b82bdb891bdf75ddddb   gradient boosting                      42        4800204d50c0                 100            1.275352          0.368349
+89610e231f40479ea86cb388e0b797ff    bosque aleatorio                      42        4800204d50c0                 200            1.301589          2.597564
+47dad8bde59a4ecaaab6ed0edaae1ea7    bosque aleatorio                      42        4800204d50c0                 200            1.301589          1.560108
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+NO SE REALIZO
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+NO SE REALIZO
+
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+NO SE REALIZO
 
 ## Ejercicio 2: comparar con evidencia y elegir
 
@@ -82,19 +88,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_comparar_y_elegir.ipynb`](./sta
 
 **Respuesta 1:** ¿qué modelo quedó primero en el registro, y por cuánto le gana al segundo?
 
-_(tu respuesta)_
+La **red neuronal** quedó primera con un MAE de **1,1695 USD**, seguida de **gradient boosting** con **1,2754 USD**. Su ventaja fue de aproximadamente **0,106 USD por viaje**.
 
 **Respuesta 2:** el paso 5 carga el modelo ganador desde el registro y vuelve a calcular su error. ¿Qué te garantiza que coincida con el número registrado? ¿Qué no te garantiza sobre ese modelo?
 
-_(tu respuesta)_
+Se recargó el mismo pipeline y se evaluó con los mismos 595 viajes y sus tarifas reales. El MAE volvió a ser **1,1695 USD**. Su desempeño en viajes nuevos o en otra partición no esta garantizado.
 
 **Respuesta 3:** si mañana alguien cambia una fila de `viajes_features.csv` y vuelve a entrenar, ¿cómo lo notarías mirando solo el registro?
 
-_(tu respuesta)_
+Comparando `params.huella_datos` entre corridas. Para detectar cambios en cualquier fila del CSV usaría la huella reproducible del archivo completo que calcula la función `huella` del notebook.
 
 **Si terminas antes:** abre la interfaz de MLflow (pestaña **Ports**, puerto 5050), entra al experimento `tarifa-taxis-comparacion`, selecciona las cinco corridas y compáralas lado a lado con **Compare**. Además del error, ¿qué te dice el registro de la red neuronal que no te diría una tabla escrita a mano?
 
-_(tu respuesta)_
+El registro vincula el MAE a una corrida concreta. Por ejemplo la red conserva la capa de **64 neuronas**, el máximo de **1.000 iteraciones**, las semillas del modelo y de la división.
 
 ## Ejercicio 3: el registro de tu proyecto
 
@@ -119,11 +125,11 @@ La tabla de corridas de tu experimento, exportada con `mlflow.search_runs(...).t
 
 **¿Qué modelo elegiste como final? Escribe su `run_id` y los números del registro que sostienen la decisión.**
 
-_(tu respuesta)_
+Elegí **gradient boosting** para Transfermarkt, con el `run_id` `98b692c45fa140b29c31617a6b07ee04`. Su balanced accuracy fue **0,7069 en entrenamiento** y **0,6985 en prueba**, frente a **0,6700** de la regresión logística, **0,5558** de la red y **0,5000** de la línea base.
 
 **Si otra persona clona tu repositorio, ¿qué necesita para obtener exactamente el mismo número? ¿Qué de eso quedó registrado en MLflow y qué no?**
 
-_(tu respuesta)_
+Para volver a entrenar hace falta el mismo CSV, el código de preparación, el corte temporal del **9 de febrero de 2023** con margen de **430 días**, los hiperparámetros, las semillas y las versiones del entorno.
 
 ## Antes de la próxima sesión
 
@@ -131,4 +137,4 @@ _(tu respuesta)_
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-_(tu respuesta)_
+En el registro se ve un ejemplo para gradient boosting. El MAE cambió de **1,2754 USD** con la semilla 42 a **1,1867 USD** con la 7, una diferencia de **0,0886 USD** calculada con los valores completos. Para la red ganadora se guardó la evaluación de la división 42.

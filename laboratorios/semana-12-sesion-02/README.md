@@ -16,17 +16,16 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
-
+Alex Davis guarda el modelo entrenado con joblib, define el formato de entrada y un endpoint de predicción con FastAPI, prueba la respuesta JSON y empaqueta el servicio con sus dependencias en Docker. Otra aplicación ya puede hacer una petición HTTP al endpoint. 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+El contenedor fija el entorno de ejecución y empaqueta el código, el artefacto y sus dependencias. Así, quien recibe la imagen puede ejecutar el mismo servicio en otra máquina con Docker. 
 
 ## Pregunta de apertura
 
 La sesión pasada, la app leía las tarifas de una tabla calculada de noche. Cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+La app necesita un servicio que cargue el pipeline entrenado y conteste en `POST /predecir`. Enviaría fecha y hora, zonas de origen y destino, distancia estimada y, si los conoce, pasajeros y método de pago. 
 
 ## Ejercicio 1: la tarifa, como servicio
 
@@ -48,23 +47,23 @@ curl -X POST localhost:8000/predecir -H "Content-Type: application/json" -d '{"f
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `/salud` dice que el modelo está cargado, `/predecir` responde 200 y `pytest` dice `3 passed`. ¿Qué de esa salida debería preocuparte?
 
-_(tu respuesta)_
+La salud confirma que pudo cargar el archivo. Un HTTP 200 también puede venir de una respuesta provisional. En el código inicial, las dos pruebas de predicción carecen de aserciones. En Desarrollo, al probar el viaje de Midtown a JFK, la ruta lanzó un `KeyError` al seleccionar columnas derivadas antes de calcularlas.
 
 **Respuesta 2 (TODO 1):** con el esquema completo, ¿qué esperas que responda el servicio a un viaje sin `distancia_km`? ¿Y a uno sin `zona_origen`?
 
-_(tu respuesta)_
+El esquema acepta la omisión de `distancia_km` y la deja en `None`, para que el pipeline pueda imputarla. En la implementación guardada, la ruta todavía falla al seleccionar las variables derivadas. Si falta `zona_origen`, FastAPI devuelve **422** y señala `body.zona_origen` como campo requerido.
 
 **Respuesta 3 (TODO 2):** el modelo se entrenó con `hora_sin`, `hora_cos` y `es_hora_pico`, pero la app manda solo la fecha y hora. ¿Qué pasaría si el servicio calculara `es_hora_pico` con otras horas que las del entrenamiento?
 
-_(tu respuesta)_
+El modelo recibiría un significado distinto para la misma variable. Un viaje de las 8 h de un día laborable podría marcarse fuera de hora pico aunque durante el entrenamiento se marcara como pico. Eso puede alterar la tarifa estimada y dificultar reproducir resultados. Por eso el servicio debe aplicar la regla de `features_taxis.py`.
 
 **Respuesta 4 (TODO 3 y 4):** el código 422 del viaje sin zona de origen, ¿lo produce tu código o FastAPI? ¿La petición llega al modelo?
 
-_(tu respuesta)_
+FastAPI genera el **422** a partir de la validación de Pydantic. La petición se rechaza antes de entrar en el cuerpo de `predecir`, por lo que el modelo no recibe esos datos.
 
 **Respuesta 5 (TODO 5):** construye y corre la imagen con el `CMD` sin resolver (`docker build -t servicio-tarifa .` y `docker run -p 8000:8000 servicio-tarifa`). El log dice que uvicorn está corriendo, pero `curl localhost:8000/salud` falla. ¿Por qué?
 
-_(tu respuesta)_
+El comando inicial de Uvicorn usa `127.0.0.1` dentro del contenedor. El puerto publicado por Docker necesita que el proceso escuche en la interfaz del contenedor. El Dockerfile de Desarrollo ya incluye `--host 0.0.0.0 --port 8000`.
 
 **Lo que respondió el servicio:**
 
@@ -74,15 +73,15 @@ _(anota la tarifa del viaje de Midtown al aeropuerto, y la respuesta completa al
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+NO SE REALIZO
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+NO SE REALIZO
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+NO SE REALIZO
 
 ## Ejercicio 2: el fraude, en el momento del pago
 
@@ -90,19 +89,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). La se
 
 **Respuesta 1:** levanta el servicio y evalúa dos pagos: uno de madrugada, por app, con tarjeta nueva, dos intentos fallidos y ningún viaje previo; otro de la tarde, con tarjeta conocida y 22 viajes previos. ¿Qué probabilidad y qué decisión recibió cada uno?
 
-_(tu respuesta)_
+El pago por app de las **02:40**, con tarjeta nueva y dos intentos fallidos, obtuvo **0,9996** y `revisar: true`. El pago de las **14:10**, con tarjeta conocida y 22 viajes previos, obtuvo **0,0159** y `revisar: false`. Se usó el umbral **0,10**.
 
 **Respuesta 2:** el servicio devuelve la decisión (`revisar`) además de la probabilidad. ¿Qué gana la app con eso? ¿Qué tendría que cambiar si la empresa decide mañana que el umbral es 0.20?
 
-_(tu respuesta)_
+La app puede usar la decisión del servicio directamente y conservar la probabilidad para mostrarla o registrarla. Si la política pasa a **0,20**, cambiaría el umbral del servicio y lo volvería a desplegar. El modelo puede seguir produciendo las mismas probabilidades.
 
 **Respuesta 3:** el mismo pago, evaluado por este servicio y por el lote de la sesión pasada, ¿da la misma probabilidad? ¿Qué tiene que ser igual en los dos para que así sea?
 
-_(tu respuesta)_
+Sí, si ambos usan el mismo modelo, los mismos datos del pago y la misma preparación. El modelo reentrenado para este servicio produjo la misma huella que la del lote anterior, `377bc8b74cf7`. La API y el lote muestran la probabilidad redondeada a cuatro decimales.
 
 **Si terminas antes:** manda a `/evaluar_pago` un pago con `"monto": "cuarenta"`. ¿Qué responde el servicio, y qué línea de `servicio_fraude.py` produce esa respuesta?
 
-_(tu respuesta)_
+La respuesta es **422**, con un error `float_parsing` en `body.monto`. La declaración `monto: float` en el esquema `Pago` hace que Pydantic rechace «cuarenta» durante la validación de FastAPI.
 
 ## Ejercicio 3: el servicio de tu proyecto
 
@@ -126,16 +125,36 @@ En `proyecto/README.md`, agrega la sección **Cómo correr el servicio**: cómo 
 
 **¿Qué datos recibe tu servicio, y cuáles de tus features calcula él mismo? ¿Cómo sabes que las calcula igual que en el entrenamiento?**
 
-_(tu respuesta)_
+El servicio recibe edad, datos opcionales del jugador como altura, pie y posición, la valoración actual, la previa con su desfase cuando existe y los resúmenes de actividad de 180 y 365 días. Calcula la variación porcentual del valor y dos indicadores de presencia de partidos. El notebook comprobó que las tres variables coinciden con las del CSV de entrenamiento en las **450.078 valoraciones**. El artefacto conserva la preparación ajustada.
 
 **Pega una petición a tu servicio corriendo en el contenedor, y su respuesta:**
 
-_(tu respuesta)_
+Envié `POST /predecir` a Uvicorn dentro del contenedor con este cuerpo:
+
+```json
+{
+  "edad_anios": 25,
+  "valor_actual_eur": 800000,
+  "valor_previo_eur": 1000000,
+  "desfase_previo_dias": 5,
+  "actividad_180d": {"partidos": 0},
+  "actividad_365d": {"partidos": 4, "minutos": 240}
+}
+```
+
+El contenedor devolvió HTTP 200 con este JSON:
+
+```json
+{
+  "probabilidad_depreciacion": 0.6072585818729519,
+  "prediccion": 1,
+  "run_id": "98b692c45fa140b29c31617a6b07ee04"
+}
+```
+
 
 ## Antes de la próxima sesión
 
 **Lectura:** ["What Is Model Governance?"](https://www.ibm.com/think/topics/model-governance), IBM.
 
 Tu servicio carga `modelo.joblib`, el archivo que exportaste hoy. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
-
-_(tu respuesta)_

@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 # Python
 __pycache__/
 *.pyc
@@ -47,43 +46,9 @@ mlartifacts/
 
 # Material reemplazado (no se sube)
 _to_delete/
-=======
-# Python
-__pycache__/
-*.pyc
-.venv/
-venv/
-.ipynb_checkpoints/
 
-# Datos y modelos locales (nunca se suben, ver PSets para dónde documentar su origen)
-data/raw/
-data/processed/
-*.pkl
+# Versión del artefacto exportado desde MLflow.
+/psets/proyecto/servicio/modelo_version.txt
 
-# Editor / OS
-.DS_Store
-.vscode/*
-!.vscode/extensions.json
-
-# Logs
-*.log
-
-# Terraform (el estado guarda las credenciales en texto plano: nunca se sube)
-.terraform/
-*.tfstate
-*.tfstate.*
-
-# Warehouse local de DuckDB (se regenera al correr cada laboratorio)
-*.duckdb
-*.duckdb.wal
-
-# dbt y Spark (artefactos que se regeneran al correr)
-target/
-dbt_packages/
-spark-warehouse/
-metastore_db/
-derby.log
-
-# Material reemplazado (no se sube)
-_to_delete/
->>>>>>> Stashed changes
+# Registro local de predicciones de Transfermarkt.
+/psets/proyecto/monitoreo/predicciones.jsonl

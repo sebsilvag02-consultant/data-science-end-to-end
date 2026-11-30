@@ -1,0 +1,4 @@
+modelo,balanced_acc_entrenamiento,balanced_acc_prueba,brecha,f1_entrenamiento,f1_prueba,precision_prueba,recall_prueba,segundos
+linea base,0.5,0.5,0.0,0.0,0.0,0.0,0.0,3.269
+regresion logistica,0.6805,0.67,0.0105,0.3666,0.3618,0.2488,0.6628,11.817
+gradient boosting,0.7069,0.6985,0.0084,0.4008,0.3968,0.2807,0.6766,5.184
